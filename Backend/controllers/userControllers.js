@@ -1,13 +1,13 @@
 import { User } from "../models/user.js";
 import generateToken from "../utils/generateToken.js";
-import TryCatch from "../utils/TryCatch";
+import TryCatch from "../utils/TryCatch.js";
 import bcrypt from "bcrypt";
 
 
 export const registerUser = TryCatch(async (req, res) => {
-   const { name, email, password } = req.body
+   const { name, email, password } = req.body;
 
-   let user = await User.findOne({ email })
+   let user = await User.findOne({ email });
 
    if (user)
       return res.status(400).json({ message: "User already exists" });
@@ -29,23 +29,20 @@ export const registerUser = TryCatch(async (req, res) => {
 
 
 export const loginUser = TryCatch(async (req, res) => {
-   const { email, password } = req.body
+   const { email, password } = req.body;
 
-   const user = await User.findOne({ email })
+   const user = await User.findOne({ email });
 
-   if (user)
-      return res.status(400).json({ message: "User already exists" });
+   if (!user)
+      return res.status(400).json({ message: "User not found" });
 
-   const comparePassward = await bcrypt.hash(password, user.password);
+   const comparePassword = await bcrypt.compare(password, user.password);
 
-   if (!comparePassward)
-      return res.status(400).json({ message: "wrong passward" });
-
-
+   if (!comparePassword)
+      return res.status(400).json({ message: "Wrong password" });
 
    generateToken(res, user._id);
-   res.status(201).json({
-
+   res.status(200).json({
       message: "User logged in successfully",
       user,
    });

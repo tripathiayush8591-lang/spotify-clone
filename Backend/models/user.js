@@ -20,7 +20,7 @@ const userSchema=new mongoose.Schema({
     playlist:[
     {
         type:String,
-        required
+        required:true,
     },
 ],
 },
